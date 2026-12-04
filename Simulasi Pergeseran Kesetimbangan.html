@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Interaktif: Pergeseran Kesetimbangan Cobalt(II)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    /* Custom Glassmorphism Styling */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .glass-card-sm {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.8);
+    }
+
+    /* Slider Customization */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 8px;
+      height: 8px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      transition: all 0.2s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: #0284c7;
+    }
+
+    /* Test Tube Fluid Animation */
+    .fluid-level {
+      transition: height 0.5s ease, background-color 0.8s ease, box-shadow 0.8s ease;
+    }
+
+    /* Beaker & Ice/Fire Effects */
+    .flame-effect {
+      background: radial-gradient(circle, rgba(249,115,22,0.8) 0%, rgba(239,68,68,0) 70%);
+      animation: pulse-flame 1s infinite alternate ease-in-out;
+    }
+
+    .ice-effect {
+      background: radial-gradient(circle, rgba(186,230,253,0.6) 0%, rgba(56,189,248,0) 70%);
+      animation: pulse-ice 2s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulse-flame {
+      0% { opacity: 0.4; transform: scale(0.95); }
+      100% { opacity: 0.9; transform: scale(1.05); }
+    }
+
+    @keyframes pulse-ice {
+      0% { opacity: 0.3; transform: scale(0.98); }
+      100% { opacity: 0.7; transform: scale(1.02); }
+    }
+  </style>
+</head>
+<body class="p-3 md:p-6 flex flex-col justify-between">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto w-full">
+    
+    <!-- Header Navbar -->
+    <header class="glass-card rounded-2xl p-4 md:p-6 mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-4">
+        <div class="p-3 bg-blue-600/30 border border-blue-400/30 rounded-xl text-blue-400">
+          <i class="fa-solid fa-flask-vial text-3xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-300 to-pink-400">
+            Simulasi Pergeseran Kesetimbangan Kimia
+          </h1>
+          <p class="text-xs md:text-sm text-slate-400">
+            Sistem Larutan Cobalt(II) Klorida &bull; Asas Le Chatelier
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3">
+        <button id="btn-reset" onclick="resetSimulation()" class="px-4 py-2 bg-slate-700/80 hover:bg-slate-600 text-slate-200 text-sm font-medium rounded-xl border border-slate-500/30 transition flex items-center gap-2 active:scale-95">
+          <i class="fa-solid fa-rotate-right"></i> Reset Awal
+        </button>
+        <button onclick="downloadSelf()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-blue-500/20 transition flex items-center gap-2 active:scale-95">
+          <i class="fa-solid fa-download"></i> Unduh App
+        </button>
+      </div>
+    </header>
+
+    <!-- Reaction Equation Display -->
+    <section class="glass-card rounded-2xl p-4 md:p-5 mb-6">
+      <h2 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2 flex items-center gap-2">
+        <i class="fa-solid fa-atom text-cyan-400"></i> Persamaan Reaksi Termokimia Kesetimbangan
+      </h2>
+      <div class="overflow-x-auto pb-1">
+        <div class="min-w-[650px] flex items-center justify-between text-sm md:text-base font-mono bg-slate-900/60 p-3 rounded-xl border border-slate-700/50">
+          <!-- Reaktan -->
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-1 rounded bg-pink-900/40 text-pink-300 border border-pink-500/30 font-bold">
+              [Co(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> (aq)
+            </span>
+            <span class="text-xs text-pink-400/80">(Merah Muda)</span>
+            <span class="text-slate-400 font-bold">+</span>
+            <span class="px-2 py-1 rounded bg-amber-900/40 text-amber-300 border border-amber-500/30 font-bold">
+              4 Cl<sup>-</sup> (aq)
+            </span>
+          </div>
+
+          <!-- Panah Kesetimbangan -->
+          <div class="flex flex-col items-center px-4">
+            <span class="text-lg font-bold text-cyan-400">&rightleftharpoons;</span>
+            <span class="text-[10px] text-emerald-400 font-sans tracking-tight">&Delta;H &gt; 0 (Endoterm)</span>
+          </div>
+
+          <!-- Produk -->
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-1 rounded bg-blue-900/40 text-blue-300 border border-blue-500/30 font-bold">
+              [CoCl<sub>4</sub>]<sup>2-</sup> (aq)
+            </span>
+            <span class="text-xs text-blue-400/80">(Biru)</span>
+            <span class="text-slate-400 font-bold">+</span>
+            <span class="px-2 py-1 rounded bg-sky-900/40 text-sky-300 border border-sky-500/30 font-bold">
+              6 H<sub>2</sub>O (l)
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Main Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Controls (5 cols) -->
+      <div class="lg:col-span-5 flex flex-col gap-5">
+        <div class="glass-card rounded-2xl p-5 flex-1">
+          <h3 class="text-lg font-semibold mb-4 text-slate-200 border-b border-slate-700/60 pb-2 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-sky-400"></i> Panel Kontrol Variabel
+          </h3>
+
+          <div class="space-y-6">
+
+            <!-- Variable 1: Temperature -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-medium text-slate-300 flex items-center gap-2">
+                  <i class="fa-solid fa-temperature-half text-red-400"></i> Suhu Sistem (&deg;C)
+                </label>
+                <span id="temp-val" class="text-sm font-bold font-mono px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">
+                  25 &deg;C
+                </span>
+              </div>
+              <input type="range" id="slider-temp" min="0" max="100" value="25" class="w-full">
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span class="text-blue-400 font-medium"><i class="fa-regular fa-snowflake"></i> 0&deg;C (Dingin)</span>
+                <span class="text-slate-400">25&deg;C (Suhu Ruang)</span>
+                <span class="text-orange-400 font-medium"><i class="fa-solid fa-fire"></i> 100&deg;C (Panas)</span>
+              </div>
+            </div>
+
+            <!-- Variable 2: Concentration Cl- -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-medium text-slate-300 flex items-center gap-2">
+                  <i class="fa-solid fa-vial text-amber-400"></i> Konsentrasi Cl<sup>-</sup> (Tambah HCl)
+                </label>
+                <span id="cl-val" class="text-sm font-bold font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
+                  1.0 M
+                </span>
+              </div>
+              <input type="range" id="slider-cl" min="0.1" max="5.0" step="0.1" value="1.0" class="w-full">
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>0.1 M (Rendah)</span>
+                <span>1.0 M (Sedang)</span>
+                <span>5.0 M (Sangat Pekat)</span>
+              </div>
+            </div>
+
+            <!-- Variable 3: Volume / Water Dilution -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-medium text-slate-300 flex items-center gap-2">
+                  <i class="fa-solid fa-glass-water text-cyan-400"></i> Volume Larutan / Penambahan H<sub>2</sub>O
+                </label>
+                <span id="vol-val" class="text-sm font-bold font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+                  50 mL
+                </span>
+              </div>
+              <input type="range" id="slider-vol" min="20" max="100" step="5" value="50" class="w-full">
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>20 mL (Penguapan)</span>
+                <span>50 mL (Normal)</span>
+                <span>100 mL (Pengenceran H<sub>2</sub>O)</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Quick Action Preset Buttons -->
+          <div class="mt-6 pt-4 border-t border-slate-700/60">
+            <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider block mb-2">Aksi Cepat Percobaan:</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="applyPreset('heat')" class="px-3 py-1.5 bg-orange-950/40 hover:bg-orange-900/60 border border-orange-500/30 text-orange-200 text-xs rounded-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-fire text-orange-400"></i> Panaskan (90&deg;C)
+              </button>
+              <button onclick="applyPreset('cool')" class="px-3 py-1.5 bg-sky-950/40 hover:bg-sky-900/60 border border-sky-500/30 text-sky-200 text-xs rounded-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-regular fa-snowflake text-sky-400"></i> Dinginkan (5&deg;C)
+              </button>
+              <button onclick="applyPreset('addHCl')" class="px-3 py-1.5 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/30 text-amber-200 text-xs rounded-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-bottle-droplet text-amber-400"></i> Tambah HCl Pekat
+              </button>
+              <button onclick="applyPreset('addWater')" class="px-3 py-1.5 bg-blue-950/40 hover:bg-blue-900/60 border border-blue-500/30 text-blue-200 text-xs rounded-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-droplet text-blue-400"></i> Encerkan (+H<sub>2</sub>O)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Visualizations & Particle View (7 cols) -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        
+        <!-- Top Half Visualizer Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- 1. Test Tube Macroscopic Container -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between relative min-h-[320px] overflow-hidden">
+            <h4 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2 w-full text-left flex items-center justify-between">
+              <span><i class="fa-solid fa-eye text-purple-400"></i> Tampilan Makroskopis</span>
+              <span id="color-label" class="normal-case font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+                Ungu Keberadaan
+              </span>
+            </h4>
+
+            <!-- Test Tube Visual Frame -->
+            <div class="relative w-full h-[230px] flex items-center justify-center">
+              
+              <!-- Environmental Effect Layer (Ice/Flame) -->
+              <div id="env-effect" class="absolute w-28 h-48 bottom-2 rounded-2xl pointer-events-none transition-all duration-500"></div>
+
+              <!-- Test Tube Outer Shell -->
+              <div class="relative w-20 h-48 border-4 border-slate-300/40 border-t-0 rounded-b-full bg-white/5 backdrop-blur-xs shadow-2xl flex flex-col justify-end overflow-hidden">
+                <!-- Graduated Markings -->
+                <div class="absolute left-1 top-4 bottom-4 flex flex-col justify-between text-[8px] font-mono text-slate-400 opacity-60 pointer-events-none">
+                  <span>- 100mL</span>
+                  <span>- 75mL</span>
+                  <span>- 50mL</span>
+                  <span>- 25mL</span>
+                </div>
+
+                <!-- Liquid Body -->
+                <div id="liquid-body" class="w-full fluid-level rounded-b-full relative" style="height: 50%; background-color: rgb(160, 60, 200);">
+                  <!-- Liquid Surface Effect -->
+                  <div class="w-full h-2 bg-white/20 rounded-t-full"></div>
+                </div>
+              </div>
+
+              <!-- Beaker Glass Holder Stand -->
+              <div class="absolute bottom-0 w-32 h-4 bg-slate-600/40 border border-slate-500/30 rounded-t-md"></div>
+            </div>
+
+            <!-- Temperature Environment Label -->
+            <div id="env-label" class="text-xs text-slate-300 font-medium bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700 mt-2">
+              Kondisi: Suhu Ruang
+            </div>
+          </div>
+
+          <!-- 2. Microscopic Particle Canvas -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between min-h-[320px]">
+            <div class="w-full flex justify-between items-center mb-2">
+              <h4 class="text-xs uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-microscope text-emerald-400"></i> Tingkat Molekuler
+              </h4>
+              <span class="text-[10px] text-slate-400">Simulasi Partikel Real-time</span>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="w-full h-[200px] bg-slate-950/80 rounded-xl border border-slate-800 relative overflow-hidden">
+              <canvas id="particleCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Legend Particles -->
+            <div class="w-full grid grid-cols-2 gap-1 text-[11px] mt-2 bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-pink-500 inline-block border border-white/40"></span>
+                <span class="text-slate-300 truncate">[Co(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> Pink</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block border border-white/40"></span>
+                <span class="text-slate-300 truncate">[CoCl<sub>4</sub>]<sup>2-</sup> Biru</span>
+              </div>
+              <div class="flex items-center gap-1.5 col-span-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                <span class="text-slate-300">Ion Cl<sup>-</sup> (Bening/Kuning)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Equilibrium Analysis & Le Chatelier Explanation Panel -->
+        <div class="glass-card rounded-2xl p-5 flex-1">
+          <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2 border-b border-slate-700/60 pb-2">
+            <i class="fa-solid fa-chart-line text-indigo-400"></i> Status &amp; Analisis Asas Le Chatelier
+          </h3>
+
+          <!-- Percentage Bars -->
+          <div class="mb-4 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-pink-400">Spesies Merah Muda [Co(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup>: <span id="pink-pct">50%</span></span>
+              <span class="text-blue-400">Spesies Biru [CoCl<sub>4</sub>]<sup>2-</sup>: <span id="blue-pct">50%</span></span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex p-0.5 border border-slate-700">
+              <div id="bar-pink" class="h-full bg-gradient-to-r from-pink-500 to-pink-400 rounded-l-full transition-all duration-500" style="width: 50%;"></div>
+              <div id="bar-blue" class="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-r-full transition-all duration-500" style="width: 50%;"></div>
+            </div>
+          </div>
+
+          <!-- Shift Status Badge -->
+          <div class="flex items-center gap-3 mb-3 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+            <span class="text-xs text-slate-400 font-medium">Arah Pergeseran:</span>
+            <span id="shift-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-900/60 text-purple-300 border border-purple-500/40 flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-left-right"></i> Dalam Kesetimbangan
+            </span>
+          </div>
+
+          <!-- Dynamic Scientific Explanation Text -->
+          <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 text-xs md:text-sm text-slate-300 leading-relaxed" id="explanation-text">
+            Sistem berada pada kondisi acuan standar (suhu ruang 25&deg;C). Jumlah molekul hidrat kompleks merah muda dan kompleks kloro biru seimbang.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Interactive Quiz / Concept Test Section -->
+    <section class="glass-card rounded-2xl p-5 mt-6 mb-8">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-4 border-b border-slate-700/60 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-yellow-400"></i> Uji Pemahaman: Kuis Pergeseran Kesetimbangan
+          </h3>
+          <p class="text-xs text-slate-400">Uji analisis Anda mengenai Asas Le Chatelier berdasarkan simulasi di atas.</p>
+        </div>
+        <span id="quiz-score" class="text-xs font-bold px-3 py-1 bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 rounded-lg">
+          Skor: 0 / 3
+        </span>
+      </div>
+
+      <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Question 1 -->
+        <div class="glass-card-sm p-4 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Soal 1</span>
+            <p class="text-xs text-slate-200 font-medium mb-3">
+              Jika larutan ditambahkan HCl pekat (penambahan ion Cl<sup>-</sup>), ke manakah arah pergeseran kesetimbangan dan apa warna larutannya?
+            </p>
+          </div>
+          <div class="space-y-1.5" id="q1-options">
+            <button onclick="checkAnswer(1, 'A', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              A. Bergeser ke Kiri, warna makin Merah Muda
+            </button>
+            <button onclick="checkAnswer(1, 'B', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              B. Bergeser ke Kanan, warna makin Biru
+            </button>
+            <button onclick="checkAnswer(1, 'C', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              C. Tidak bergeser sama sekali
+            </button>
+          </div>
+          <div id="q1-feedback" class="text-[11px] mt-2 hidden"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="glass-card-sm p-4 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Soal 2</span>
+            <p class="text-xs text-slate-200 font-medium mb-3">
+              Reaksi pembentukan [CoCl<sub>4</sub>]<sup>2-</sup> bersifat Endoterm (&Delta;H &gt; 0). Apa yang terjadi jika suhu dipanaskan hingga 90&deg;C?
+            </p>
+          </div>
+          <div class="space-y-1.5" id="q2-options">
+            <button onclick="checkAnswer(2, 'A', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              A. Bergeser ke Kanan (Endoterm), warna berubah menjadi Biru
+            </button>
+            <button onclick="checkAnswer(2, 'B', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              B. Bergeser ke Kiri (Eksoterm), warna berubah menjadi Merah Muda
+            </button>
+            <button onclick="checkAnswer(2, 'C', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              C. Bergeser ke Kanan, warna menjadi tidak berwarna (Bening)
+            </button>
+          </div>
+          <div id="q2-feedback" class="text-[11px] mt-2 hidden"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="glass-card-sm p-4 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Soal 3</span>
+            <p class="text-xs text-slate-200 font-medium mb-3">
+              Mengapa penambahan air (pengenceran / memperbesar volume) menyebabkan warna larutan berubah menjadi lebih Merah Muda?
+            </p>
+          </div>
+          <div class="space-y-1.5" id="q3-options">
+            <button onclick="checkAnswer(3, 'A', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              A. Karena air menyerap panas dalam larutan
+            </button>
+            <button onclick="checkAnswer(3, 'B', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              B. Karena penambahan H<sub>2</sub>O mendorong kesetimbangan bergeser ke arah Kiri
+            </button>
+            <button onclick="checkAnswer(3, 'C', this)" class="w-full text-left text-xs p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+              C. Karena konsentrasi Cl<sup>-</sup> bertambah saat diberi air
+            </button>
+          </div>
+          <div id="q3-feedback" class="text-[11px] mt-2 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto w-full text-center text-xs text-slate-500 py-4 border-t border-slate-800/80">
+    Media Pembelajaran Digital Interaktif Kimia SMA &bull; Simulasi Asas Le Chatelier &copy; 2026
+  </footer>
+
+  <!-- Simulation JavaScript Logic -->
+  <script>
+    // State variables
+    let temp = 25;       // Celsius (0 to 100)
+    let clConc = 1.0;    // Molar (0.1 to 5.0)
+    let volume = 50;     // mL (20 to 100)
+
+    // Elements
+    const sliderTemp = document.getElementById('slider-temp');
+    const sliderCl = document.getElementById('slider-cl');
+    const sliderVol = document.getElementById('slider-vol');
+
+    const tempVal = document.getElementById('temp-val');
+    const clVal = document.getElementById('cl-val');
+    const volVal = document.getElementById('vol-val');
+
+    const liquidBody = document.getElementById('liquid-body');
+    const envEffect = document.getElementById('env-effect');
+    const envLabel = document.getElementById('env-label');
+    const colorLabel = document.getElementById('color-label');
+
+    const pinkPctEl = document.getElementById('pink-pct');
+    const bluePctEl = document.getElementById('blue-pct');
+    const barPink = document.getElementById('bar-pink');
+    const barBlue = document.getElementById('bar-blue');
+
+    const shiftBadge = document.getElementById('shift-badge');
+    const explanationText = document.getElementById('explanation-text');
+
+    // Particle Animation Canvas setup
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let score = 0;
+    const answered = { 1: false, 2: false, 3: false };
+
+    // Resize Canvas dynamically
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Particle Class
+    class Particle {
+      constructor(type) {
+        this.reset(type);
+      }
+
+      reset(type) {
+        this.type = type; // 'pink', 'blue', or 'cl'
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * (temp / 20 + 0.5);
+        this.vy = (Math.random() - 0.5) * (temp / 20 + 0.5);
+        this.radius = type === 'cl' ? 3 : 6;
+      }
+
+      update() {
+        // Speed adjusts with temperature
+        const speedFactor = (temp / 40) + 0.3;
+        this.x += this.vx * speedFactor;
+        this.y += this.vy * speedFactor;
+
+        // Bounce on walls
+        if (this.x - this.radius < 0 || this.x + this.radius > canvas.width) this.vx *= -1;
+        if (this.y - this.radius < 0 || this.y + this.radius > canvas.height) this.vy *= -1;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        if (this.type === 'pink') {
+          ctx.fillStyle = '#ec4899';
+          ctx.shadowColor = '#f472b6';
+          ctx.shadowBlur = 6;
+        } else if (this.type === 'blue') {
+          ctx.fillStyle = '#2563eb';
+          ctx.shadowColor = '#60a5fa';
+          ctx.shadowBlur = 6;
+        } else {
+          ctx.fillStyle = '#fbbf24';
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0; // reset shadow
+        ctx.closePath();
+      }
+    }
+
+    // Initialize particles array
+    function initParticles() {
+      resizeCanvas();
+      particles = [];
+      for (let i = 0; i < 40; i++) {
+        particles.push(new Particle('pink'));
+      }
+    }
+
+    // Color Interpolation (RGB)
+    function interpolateColor(color1, color2, factor) {
+      const result = color1.slice();
+      for (let i = 0; i < 3; i++) {
+        result[i] = Math.round(result[i] + factor * (color2[i] - result[i]));
+      }
+      return `rgb(${result[0]}, ${result[1]}, ${result[2]})`;
+    }
+
+    // Main Update Function
+    function updateSimulation() {
+      // 1. Calculate Shift Factor based on Le Chatelier Principles
+      // Standard baseline: Temp=25, Cl=1.0, Vol=50
+      // Temperature effect (+ -> shift Right / Blue)
+      let tempShift = (temp - 25) * 1.2; 
+      
+      // Cl- Concentration effect (+ -> shift Right / Blue)
+      let clShift = (clConc - 1.0) * 20;
+
+      // Volume effect (+ water / dilution -> shift Left / Pink; reduced vol -> shift Right / Blue)
+      let volShift = (50 - volume) * 0.8;
+
+      // Cumulative shift balance index (-100 to +100)
+      let totalIndex = tempShift + clShift + volShift;
+      
+      // Clamp between -100 (100% Pink) and +100 (100% Blue)
+      totalIndex = Math.max(-100, Math.min(100, totalIndex));
+
+      // Calculate Percentages
+      // totalIndex = 0 -> 50% Pink, 50% Blue
+      let blueRatio = (totalIndex + 100) / 200; // 0 to 1
+      let pinkRatio = 1 - blueRatio;
+
+      let pinkPct = Math.round(pinkRatio * 100);
+      let bluePct = Math.round(blueRatio * 100);
+
+      pinkPctEl.innerText = `${pinkPct}%`;
+      bluePctEl.innerText = `${bluePct}%`;
+      barPink.style.width = `${pinkPct}%`;
+      barBlue.style.width = `${bluePct}%`;
+
+      // 2. Liquid Color & Test Tube Height Calculation
+      // Pink: RGB(236, 72, 153)
+      // Blue: RGB(37, 99, 235)
+      const colorPink = [236, 72, 153];
+      const colorBlue = [37, 99, 235];
+      
+      const currentLiquidColor = interpolateColor(colorPink, colorBlue, blueRatio);
+      liquidBody.style.backgroundColor = currentLiquidColor;
+      liquidBody.style.boxShadow = `0 0 20px ${currentLiquidColor}`;
+
+      // Set volume height percentage
+      let heightPct = (volume / 100) * 80 + 10; // scale 20ml..100ml to 26%..90%
+      liquidBody.style.height = `${heightPct}%`;
+
+      // Color Text Label Update
+      if (bluePct > 75) {
+        colorLabel.innerText = "Biru Pekat";
+        colorLabel.className = "normal-case font-mono font-bold text-xs px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700";
+      } else if (bluePct > 55) {
+        colorLabel.innerText = "Ungu Kebiruan";
+        colorLabel.className = "normal-case font-mono font-bold text-xs px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700";
+      } else if (pinkPct > 75) {
+        colorLabel.innerText = "Merah Muda (Pink)";
+        colorLabel.className = "normal-case font-mono font-bold text-xs px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-700";
+      } else if (pinkPct > 55) {
+        colorLabel.innerText = "Ungu Kemerahan";
+        colorLabel.className = "normal-case font-mono font-bold text-xs px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700";
+      } else {
+        colorLabel.innerText = "Ungu Seimbang";
+        colorLabel.className = "normal-case font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700";
+      }
+
+      // 3. Environmental Flame / Ice Visual Effects
+      if (temp >= 60) {
+        envEffect.className = "absolute w-28 h-48 bottom-2 rounded-2xl pointer-events-none transition-all duration-500 flame-effect";
+        envLabel.innerHTML = `<i class="fa-solid fa-fire text-orange-400"></i> Lingkungan: Dipanaskan (${temp}&deg;C)`;
+      } else if (temp <= 15) {
+        envEffect.className = "absolute w-28 h-48 bottom-2 rounded-2xl pointer-events-none transition-all duration-500 ice-effect";
+        envLabel.innerHTML = `<i class="fa-regular fa-snowflake text-sky-400"></i> Lingkungan: Didinginkan (${temp}&deg;C)`;
+      } else {
+        envEffect.className = "absolute w-28 h-48 bottom-2 rounded-2xl pointer-events-none transition-all duration-500";
+        envLabel.innerHTML = `<i class="fa-solid fa-house-laptop text-slate-400"></i> Lingkungan: Suhu Ruang (${temp}&deg;C)`;
+      }
+
+      // 4. Update Shift Status & Explanation Text
+      if (totalIndex > 15) {
+        shiftBadge.innerHTML = `<i class="fa-solid fa-arrow-right text-blue-400"></i> Bergeser ke KANAN (Produk)`;
+        shiftBadge.className = "px-3 py-1 rounded-lg text-xs font-bold bg-blue-900/60 text-blue-300 border border-blue-500/40 flex items-center gap-1.5";
+      } else if (totalIndex < -15) {
+        shiftBadge.innerHTML = `<i class="fa-solid fa-arrow-left text-pink-400"></i> Bergeser ke KIRI (Reaktan)`;
+        shiftBadge.className = "px-3 py-1 rounded-lg text-xs font-bold bg-pink-900/60 text-pink-300 border border-pink-500/40 flex items-center gap-1.5";
+      } else {
+        shiftBadge.innerHTML = `<i class="fa-solid fa-arrows-left-right text-purple-300"></i> Dalam Kesetimbangan`;
+        shiftBadge.className = "px-3 py-1 rounded-lg text-xs font-bold bg-purple-900/60 text-purple-300 border border-purple-500/40 flex items-center gap-1.5";
+      }
+
+      // Generate Detailed Educational Explanation Text
+      let expStr = "";
+      if (Math.abs(totalIndex) <= 15) {
+        expStr = `<strong>Kondisi Seimbang:</strong> Laju reaksi pembentukan ion hidrat merah muda [Co(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> sama dengan laju pembentukan ion kloro biru [CoCl<sub>4</sub>]<sup>2-</sup>.`;
+      } else {
+        expStr = `<strong>Analisis Asas Le Chatelier:</strong><br/>`;
+        if (temp > 35) {
+          expStr += `&bull; <em>Pemanasan (Suhu &uarr;):</em> Reaksi bergeser ke arah Endoterm (&Delta;H &gt; 0) yaitu ke <strong>KANAN</strong> untuk menyerap kelebihan kalor, meningkatkan pembentukan ion [CoCl<sub>4</sub>]<sup>2-</sup> (warna biru).<br/>`;
+        } else if (temp < 15) {
+          expStr += `&bull; <em>Pendinginan (Suhu &darr;):</em> Reaksi bergeser ke arah Eksoterm (&Delta;H &lt; 0) yaitu ke <strong>KIRI</strong> untuk membebaskan kalor, meningkatkan ion [Co(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> (warna merah muda).<br/>`;
+        }
+
+        if (clConc > 1.8) {
+          expStr += `&bull; <em>Penambahan Cl<sup>-</sup> (&uarr;):</em> Penambahan pereaksi Cl<sup>-</sup> memicu sistem mengurangi gangguan dengan mengonsumsi Cl<sup>-</sup> dan bergeser ke <strong>KANAN</strong>.<br/>`;
+        } else if (clConc < 0.5) {
+          expStr += `&bull; <em>Pengurangan Cl<sup>-</sup> (&darr;):</em> Konsentrasi Cl<sup>-</sup> yang rendah menyebabkan sistem bergeser ke <strong>KIRI</strong> untuk membentuk kembali ion Cl<sup>-</sup>.<br/>`;
+        }
+
+        if (volume > 70) {
+          expStr += `&bull; <em>Pengenceran/Penambahan H<sub>2</sub>O (&uarr; Volume):</em> Memperbesar volume/penambahan air menggeser kesetimbangan ke arah <strong>KIRI</strong> (spesies hidrat merah muda dan molekul air bertambah).`;
+        } else if (volume < 35) {
+          expStr += `&bull; <em>Penguapan Air (&darr; Volume):</em> Pengurangan volume meningkatkan konsentrasi spesies terlarut sehingga mendorong pembentukan [CoCl<sub>4</sub>]<sup>2-</sup> ke <strong>KANAN</strong>.`;
+        }
+      }
+      explanationText.innerHTML = expStr;
+
+      // 5. Update Particle Counts & Types dynamically
+      updateParticleComposition(pinkRatio, blueRatio);
+    }
+
+    // Adjust Particle Ratios inside Canvas
+    function updateParticleComposition(pinkRatio, blueRatio) {
+      const totalMain = 30;
+      const targetPinkCount = Math.round(totalMain * pinkRatio);
+      const targetBlueCount = totalMain - targetPinkCount;
+      const targetClCount = Math.round(clConc * 6);
+
+      let currentPink = particles.filter(p => p.type === 'pink').length;
+      let currentBlue = particles.filter(p => p.type === 'blue').length;
+      let currentCl = particles.filter(p => p.type === 'cl').length;
+
+      // Adjust Pink Particles
+      if (currentPink < targetPinkCount) {
+        for (let i = 0; i < targetPinkCount - currentPink; i++) particles.push(new Particle('pink'));
+      } else if (currentPink > targetPinkCount) {
+        let removed = 0;
+        particles = particles.filter(p => {
+          if (p.type === 'pink' && removed < currentPink - targetPinkCount) {
+            removed++;
+            return false;
+          }
+          return true;
+        });
+      }
+
+      // Adjust Blue Particles
+      if (currentBlue < targetBlueCount) {
+        for (let i = 0; i < targetBlueCount - currentBlue; i++) particles.push(new Particle('blue'));
+      } else if (currentBlue > targetBlueCount) {
+        let removed = 0;
+        particles = particles.filter(p => {
+          if (p.type === 'blue' && removed < currentBlue - targetBlueCount) {
+            removed++;
+            return false;
+          }
+          return true;
+        });
+      }
+
+      // Adjust Cl Particles
+      if (currentCl < targetClCount) {
+        for (let i = 0; i < targetClCount - currentCl; i++) particles.push(new Particle('cl'));
+      } else if (currentCl > targetClCount) {
+        let removed = 0;
+        particles = particles.filter(p => {
+          if (p.type === 'cl' && removed < currentCl - targetClCount) {
+            removed++;
+            return false;
+          }
+          return true;
+        });
+      }
+    }
+
+    // Continuous Canvas Render Loop
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    // Event Listeners for Sliders
+    sliderTemp.addEventListener('input', (e) => {
+      temp = parseFloat(e.target.value);
+      tempVal.innerText = `${temp} °C`;
+      updateSimulation();
+    });
+
+    sliderCl.addEventListener('input', (e) => {
+      clConc = parseFloat(e.target.value);
+      clVal.innerText = `${clConc.toFixed(1)} M`;
+      updateSimulation();
+    });
+
+    sliderVol.addEventListener('input', (e) => {
+      volume = parseInt(e.target.value);
+      volVal.innerText = `${volume} mL`;
+      updateSimulation();
+    });
+
+    // Preset Helper Actions
+    function applyPreset(preset) {
+      if (preset === 'heat') {
+        temp = 90;
+      } else if (preset === 'cool') {
+        temp = 5;
+      } else if (preset === 'addHCl') {
+        clConc = 4.5;
+      } else if (preset === 'addWater') {
+        volume = 95;
+        clConc = Math.max(0.2, clConc * 0.6); // dilution effect
+      }
+
+      // Sync Sliders
+      sliderTemp.value = temp;
+      tempVal.innerText = `${temp} °C`;
+
+      sliderCl.value = clConc;
+      clVal.innerText = `${clConc.toFixed(1)} M`;
+
+      sliderVol.value = volume;
+      volVal.innerText = `${volume} mL`;
+
+      updateSimulation();
+    }
+
+    // Reset Simulation to default state
+    function resetSimulation() {
+      temp = 25;
+      clConc = 1.0;
+      volume = 50;
+
+      sliderTemp.value = 25;
+      sliderCl.value = 1.0;
+      sliderVol.value = 50;
+
+      tempVal.innerText = '25 °C';
+      clVal.innerText = '1.0 M';
+      volVal.innerText = '50 mL';
+
+      updateSimulation();
+    }
+
+    // Quiz Check Logic
+    function checkAnswer(qNum, option, btn) {
+      if (answered[qNum]) return;
+      answered[qNum] = true;
+
+      const feedbackEl = document.getElementById(`q${qNum}-feedback`);
+      feedbackEl.classList.remove('hidden');
+
+      const correctAnswers = { 1: 'B', 2: 'A', 3: 'B' };
+
+      if (option === correctAnswers[qNum]) {
+        score++;
+        btn.classList.remove('bg-slate-800', 'hover:bg-slate-700');
+        btn.classList.add('bg-emerald-900/80', 'border-emerald-500', 'text-emerald-200');
+        feedbackEl.innerHTML = `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check"></i> Benar!</span> Penjelasan Anda tepat sesuai Asas Le Chatelier.`;
+      } else {
+        btn.classList.remove('bg-slate-800', 'hover:bg-slate-700');
+        btn.classList.add('bg-rose-900/80', 'border-rose-500', 'text-rose-200');
+        feedbackEl.innerHTML = `<span class="text-rose-400 font-bold"><i class="fa-solid fa-circle-xmark"></i> Kurang Tepat.</span> Jawaban yang benar adalah pilihan <strong>${correctAnswers[qNum]}</strong>.`;
+      }
+
+      // Update Quiz Score Display
+      document.getElementById('quiz-score').innerText = `Skor: ${score} / 3`;
+    }
+
+    // Download HTML Source Functionality
+    function downloadSelf() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Simulasi_Kesetimbangan_Cobalt.html";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Window Load Initialization
+    window.onload = function() {
+      initParticles();
+      updateSimulation();
+      animateParticles();
+    };
+  </script>
+</body>
+</html>
